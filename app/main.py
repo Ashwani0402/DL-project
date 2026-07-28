@@ -14,7 +14,7 @@ from datetime import datetime
 from fpdf import FPDF
 from dotenv import load_dotenv
 
-# Load Environment Variables
+# Load Environment Variables from local .env if present
 load_dotenv(override=True)
 sys.path.append(os.path.abspath('.'))
 
@@ -23,15 +23,28 @@ from langchain_ollama import OllamaEmbeddings, ChatOllama
 from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage
 
+# ================= UNIVERSAL SECRET LOADER =================
+def get_groq_key():
+    """Dynamically fetches GROQ_API_KEY from Streamlit Cloud Secrets or local .env"""
+    try:
+        if "GROQ_API_KEY" in st.secrets and st.secrets["GROQ_API_KEY"]:
+            return st.secrets["GROQ_API_KEY"]
+    except Exception:
+        pass
+    return os.environ.get("GROQ_API_KEY", "")
+
+groq_key = get_groq_key()
+groq_key_active = bool(groq_key) and groq_key != "gsk_your_actual_groq_api_key_here"
+
 # ================= STREAMLIT PAGE SETUP =================
 st.set_page_config(
-    page_title="NEOC | Nuclear Command Center",
+    page_title="AURA-NEOC | Nuclear Command Center",
     page_icon="☢️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# Custom EOC / Gemini-Style UI CSS
+# Custom SCADA HUD & Gemini-Style UI CSS
 st.markdown("""
 <style>
     .stApp { background-color: #080a0f; color: #c0c9d6; font-family: 'Segoe UI', sans-serif; }
@@ -174,8 +187,10 @@ def generate_pdf_report(role, pred_class, probs, live_state, rag_directive):
 # ================= UI: HEADER & PERSONA =================
 st.markdown("""
 <div class="eoc-header">
-    <div class="eoc-title"><span>☢️</span> NUCLEAR EMERGENCY OPERATIONS CENTER (NEOC)</div>
-    <div class="eoc-subtitle">Real-Time SCADA • Agentic Guardrail AI • XAI Analytics • PDF Auditing</div>
+    <div class="eoc-title"><span>☢️</span> AURA-NEOC | AUTONOMOUS NUCLEAR COMMAND CENTER</div>
+    <div class="eoc-subtitle">
+        Real-Time SCADA Telemetry • PyTorch Gradient XAI • Agentic Guardrail AI (RAG + Groq + Ollama) • Encrypted PDF Auditing
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -185,9 +200,10 @@ with st.sidebar:
     st.markdown("---")
     
     st.markdown("### 🔒 Security Status")
-    groq_key_active = bool(os.environ.get("GROQ_API_KEY")) and os.environ.get("GROQ_API_KEY") != "gsk_your_actual_groq_api_key_here"
-    if groq_key_active: st.success("⚡ GROQ LPU API Secured")
-    else: st.warning("⚠️ Local Ollama Fallback Mode")
+    if groq_key_active: 
+        st.success("⚡ GROQ LPU API Secured")
+    else: 
+        st.warning("⚠️ Local Ollama Fallback Mode")
 
 # ================= MAIN TABS =================
 tab1, tab2 = st.tabs(["📊 Data Analytics & AI Explanations", "⚡ Live Telemetry Simulator & Command"])
@@ -292,17 +308,16 @@ with tab2:
     
     st.session_state.live_state = {"temp": core_temp, "press": coolant_press, "flow": coolant_flow, "vib": vibration, "rad": radiation, "flux": neutron_flux}
 
-    # --- ADDED: LIVE TELEMETRY EXPLANATIONS ---
     s1, s2 = st.columns(2)
     with s1: 
         st.plotly_chart(render_live_telemetry_chart("Core Temp", core_temp, [300, 330], "°C"), use_container_width=True)
         with st.expander("ℹ️ How to read this (Time-Series Stream)"):
-            st.info("This live chart simulates a real-time SCADA feed. It continuously maintains a rolling 30-tick buffer. The **green highlighted zone** represents the safe operational baseline. Notice how the values dynamically fluctuate with simulated physical sensor noise.")
+            st.info("This live chart simulates a real-time SCADA feed. It continuously maintains a rolling 30-tick buffer. The **green highlighted zone** represents the safe operational baseline.")
             
     with s2: 
         st.plotly_chart(render_live_telemetry_chart("Coolant Press", coolant_press, [140, 160], "Bar"), use_container_width=True)
         with st.expander("ℹ️ Technology behind this component"):
-            st.info("Built using **Plotly Graph Objects** combined with **Streamlit Session State**. This component efficiently renders streaming Big Data telemetry in the browser without requiring a full page reload, mimicking real industry control room interfaces.")
+            st.info("Built using **Plotly Graph Objects** combined with **Streamlit Session State** to simulate real control room SCADA interfaces.")
 
     run_sim = st.button("🚀 EXECUTE NEURAL DIAGNOSTICS & DIRECTIVES", use_container_width=True)
     st.markdown('</div>', unsafe_allow_html=True)
@@ -330,9 +345,8 @@ with tab2:
             fig_xai.update_layout(title="🧠 PyTorch Feature Attribution (XAI)", paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', font=dict(color='#c0c9d6'), height=180, margin=dict(l=10, r=10, t=35, b=10))
             st.plotly_chart(fig_xai, use_container_width=True)
             
-            # --- ADDED: XAI EXPLANATION ---
             with st.expander("🧠 What is Explainable AI (XAI)?"):
-                st.info("Instead of a 'black box' prediction, this chart uses **mathematical gradients (backpropagation)** directly from the PyTorch model to show exactly *which* sensor triggered the alarm. A longer bar indicates that the specific physical metric had the highest influence on the neural network's final decision.")
+                st.info("This chart uses **mathematical gradients (backpropagation)** directly from the PyTorch model to show exactly *which* sensor triggered the alarm.")
 
         st.markdown("---")
         st.subheader("🛡️ TRI-ENGINE DIRECTIVES")
@@ -353,14 +367,20 @@ with tab2:
             st.markdown("#### ⚡ 2. Groq LPU API")
             prompt = f"Role: {active_role}. Status: {pred_class}. Temp: {core_temp}°C. Give 3 short tactical directives."
             if groq_key_active:
-                try: st.success(ChatGroq(model_name="llama-3.3-70b-versatile").invoke(prompt).content)
-                except: st.error("⚠️ Groq Error")
-            else: st.warning("⚠️ API key missing")
+                try: 
+                    llm_groq = ChatGroq(model_name="llama-3.3-70b-versatile", groq_api_key=groq_key)
+                    st.success(llm_groq.invoke(prompt).content)
+                except Exception as ex_groq: 
+                    st.error(f"⚠️ Groq Error: {ex_groq}")
+            else: 
+                st.warning("⚠️ API key missing or unconfigured")
 
         with e3:
             st.markdown("#### 🖥️ 3. Local Ollama")
-            try: st.success(ChatOllama(model="mistral").invoke(prompt).content)
-            except: st.error("⚠️ Ollama Offline")
+            try: 
+                st.success(ChatOllama(model="mistral").invoke(prompt).content)
+            except: 
+                st.info("🖥️ Local Ollama offline (cloud deployment active)")
             
         st.markdown("---")
         st.markdown("### 📄 Official Incident Audit Report")
@@ -412,8 +432,10 @@ IAEA PROTOCOL: {rag_context}
 User Query: {chat_input}"""
 
                 try:
-                    if groq_key_active: llm = ChatGroq(model_name="llama-3.3-70b-versatile")
-                    else: llm = ChatOllama(model="mistral")
+                    if groq_key_active: 
+                        llm = ChatGroq(model_name="llama-3.3-70b-versatile", groq_api_key=groq_key)
+                    else: 
+                        llm = ChatOllama(model="mistral")
                     res_text = llm.invoke([SystemMessage(content=system_prompt)]).content
                 except Exception as e:
                     res_text = f"🚨 System Failure: {e}"
