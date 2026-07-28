@@ -1,0 +1,18 @@
+{
+    "total_rows": 40000,
+    "total_features": 6,
+    "class_distribution": {
+        "Normal_0": 33082,
+        "Warning_1": 4879,
+        "Critical_2": 2039
+    },
+    "missing_values": 0,
+    "feature_means": {
+        "core_temperature": 319.44,
+        "coolant_pressure": 149.98,
+        "coolant_flow_rate": 4939.7,
+        "vibration_frequency": 16.89,
+        "radiation_level": 0.03,
+        "neutron_flux": 90.0
+    }
+}

@@ -1,0 +1,56 @@
+﻿IAEA & NEOC NUCLEAR POWER PLANT EMERGENCY DRILL & STANDARD OPERATING PROCEDURES (PWR-1000 SERIES):
+
+1. FACILITY OVERVIEW & BASELINE STATISTICS
+   - Facility Designation: Tarapur Atomic Power Station (TAPS) / Western Sector PWR Units 3 & 4.
+   - Operating Capacity: 2 x 1000 MW (Thermal Output: 3000 MWth per unit).
+   - Baseline Parameters: Core Temperature 315°C (±10°C), Primary Coolant Pressure 150 Bar (±5 Bar), Coolant Flow 5000 L/min (±200 L/min), Radiation 0.020 mSv/h.
+   - Emergency Containment Type: Double-walled prestressed concrete with steel liner (Design Pressure: 4.5 Bar).
+
+2. LEVEL 1: LOW-LEVEL OPERATIONAL ANOMALY (STATUS 1 - PREVENTATIVE SAFETY PROTOCOL)
+   - Operational Thresholds: Core Temperature 340°C - 359°C, Primary Coolant Pressure 165 - 179 Bar, Vibration Frequency 25 - 35 Hz, Radiation 0.035 - 0.075 mSv/h.
+   - Root Cause Indicators: Secondary loop feedwater pump cavitation, partial control rod drive friction, or primary coolant valve packing weepage.
+   - Instant Technical Directives:
+     * Step 1.1: Reduce core reactivity by driving Control Rod Group Delta down by 150 mm (Thermal Power Cut: 8%).
+     * Step 1.2: Engage Auxiliary Feedwater Pump 2B (AFW-2B) to stabilize steam generator water levels at 68%.
+     * Step 1.3: Initiate manual chemical and volume control system (CVCS) letdown flow increase to 120 L/min for boric acid concentration adjustment.
+     * Step 1.4: Dispatch On-Duty Mechanical Maintenance Unit to Turbine Building Level 2 for vibration damper inspection.
+   - Command Personnel & Key Contacts:
+     * Shift Technical Advisor (STA): Dr. Rajesh Verma | Mobile: +91-98230-11204 | Internal Ext: 4101
+     * Primary Systems Control Operator: Vikramaditya Singh | Direct Desk: +91-020-2719-9112 | Ext: 4105
+     * On-Site Maintenance Lead: Suresh Kulkarni | Radio Channel: CH-3 (Maintenance) | Ext: 4220
+
+3. LEVEL 2: MEDIUM-LEVEL SITE EMERGENCY (STATUS 2 - CONTAINMENT ISOLATION & RAD SHIELDING)
+   - Operational Thresholds: Core Temperature 360°C - 410°C, Primary Coolant Pressure Drop 100 - 130 Bar, Coolant Flow Drop 2800 - 3500 L/min, Radiation Spike 0.080 - 0.450 mSv/h.
+   - Root Cause Indicators: Small Break Loss of Coolant Accident (SBLOCA), main steam line isolation valve failure, or primary loop seals degradation.
+   - Instant Technical & Containment Directives:
+     * Step 2.1: Execute Phase-1 Containment Isolation: Automatically actuate all pneumatic air-tight containment isolation valves (CIVs) within 1.8 seconds.
+     * Step 2.2: Engage High-Pressure Safety Injection (HPSI) Pumps HPSI-A and HPSI-B to inject 2000 ppm borated water directly into primary cold legs.
+     * Step 2.3: Trip Main Turbine and isolate Main Steam Isolation Valves (MSIVs) to prevent secondary thermal shock.
+     * Step 2.4: Isolate all non-essential HVAC dampers to prevent airborne tritium and noble gas migration into the Control Building.
+     * Step 2.5: Sound Facility Siren Code Amber (Intermittent 30-second blast cycle) and order non-essential personnel assembly at Assembly Point Alpha (Bunker Grade B).
+   - Emergency Contact Directory & Command Roster:
+     * Site Emergency Director (SED): Ananya Deshmukh | Mobile: +91-98112-44901 | Direct Office: +91-020-2719-9900 | Ext: 4001
+     * On-Site Radiological Safety Officer (RSO): Dr. Aris Thorne | Mobile: +91-97400-88312 | Ext: 4911
+     * Security Chief & Perimeter Lockdown Control: Col. Ramesh Rane | Direct Desk: +91-020-2719-9111 | Ext: 4111
+     * Industrial Hygiene & First Aid Post: Dr. Meera Nair | Emergency Counter: +91-020-2719-9222 | Ext: 4222
+     * Local Municipal Ambulance Control: District Response Dispatcher: 108 / +91-020-2612-3399
+
+4. LEVEL 3: SEVERE CRITICAL MELTDOWN / GENERAL EMERGENCY (STATUS 3 - CITY EVACUATION & GRID TRIP)
+   - Operational Thresholds: Core Temperature >420°C (Fuel Cladding Degradation Peak >900°C), Coolant Pressure Drop <80 Bar, Coolant Flow Drop <1500 L/min, Radiation Spike >0.500 mSv/h (Exceeding 5.0 mSv/h at containment boundary).
+   - Root Cause Indicators: Unmitigated Large Break Loss of Coolant Accident (LBLOCA), Total Loss of Off-Site Power (Station Blackout / SBO), or Reactor Pressure Vessel integrity breach.
+   - Instant Automated & Manual SCRAM Overrides:
+     * Step 3.1: Execute Emergency Automated SCRAM: Release all electromagnetic holding coils to drop all 53 control rod assemblies into core matrix within 2.2 seconds (Power Shutdown <1%).
+     * Step 3.2: Grid Isolation & Production Cut: Trip Main Output Transformers (UT-1/UT-2) and 400kV Switchyard Breakers, isolating facility completely from National Power Grid.
+     * Step 3.3: Activate Containment Building Passive Spray System (PCCS) at 4500 L/min sodium hydroxide solution to scrub airborne Iodine-131 and aerosolized fission products.
+     * Step 3.4: Engage Emergency Diesel Generators (EDG-1, EDG-2, EDG-3) and backup battery banks to supply dedicated emergency 4160V safety buses.
+   - Public Safety, EAS Media Broadcast & Civil Evacuation Protocols:
+     * Step 3.5: Broadcast Emergency Alert System (EAS) Digital Override Signal to all local television channels, radio stations, and civil alert cell towers within a 25-km radius.
+     * Step 3.6: Establish 5-km Mandatory Exclusion Zone (Zone 1) and 15-km Evacuation Buffer Zone (Zone 2). Dispatch evacuation alerts to District Collector Command Center.
+     * Step 3.7: Issue Potassium Iodide (KI) tablet distribution order for all resident populations within 10 km to prevent thyroid radiological absorption.
+     * Step 3.8: Close all incoming civilian transit arteries (National Highway 48 perimeter checkpoints) under National Disaster Response Force (NDRF) authority.
+   - High-Level Incident Command Contact Directory:
+     * NDRF Battalion Commander (Pune/TAPS Region): Commandant S. K. Sharma | Emergency Hotline: +91-11-24363260 | Direct Mobile: +91-94150-22100
+     * State Disaster Management Authority (SDMA) Control Room: Chief Coordinator Priya Saxena | Helpline: +91-022-2202-7990 | Direct Mobile: +91-98200-55410
+     * District Collector & Magistrate (Civil Evacuation Authority): Official Hotline: +91-020-2612-2100
+     * Atomic Energy Regulatory Board (AERB) Emergency Center: Director Harshvardhan Joshi | Direct Desk: +91-022-2599-0600
+     * TAPS Public Information Officer (Media & Press Broadcasts): Sanjeev Kulkarni | Press Line: +91-020-2719-9050 | Mobile: +91-98900-33120
