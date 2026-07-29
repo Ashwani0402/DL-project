@@ -281,10 +281,20 @@ with tab2:
     with d2: drill_mode = st.selectbox("Select Alarm Level:", ["🎲 Random Alarm", "🟡 Level 1: Low Anomaly", "🟠 Level 2: Site Emergency", "🔴 Level 3: Critical Meltdown"])
     with d3:
         if st.button("🚨 TRIGGER DRILL", type="primary", use_container_width=True):
-            dtype = random.choice([1, 2, 3]) if "Random" in drill_mode else int(drill_mode[13])
+            # Robust check that doesn't break from emoji string lengths
+            if "Random" in drill_mode:
+                dtype = random.choice([1, 2, 3])
+            elif "Level 1" in drill_mode:
+                dtype = 1
+            elif "Level 2" in drill_mode:
+                dtype = 2
+            else:
+                dtype = 3
+                
             if dtype == 1: st.session_state.sim_vals = {"temp": 348.5, "press": 168.0, "flow": 4700.0, "vib": 32.0, "rad": 0.035, "flux": 98.0, "drill_name": "LEVEL 1 DRILL"}
             elif dtype == 2: st.session_state.sim_vals = {"temp": 372.0, "press": 118.0, "flow": 3100.0, "vib": 44.0, "rad": 0.120, "flux": 112.0, "drill_name": "LEVEL 2 DRILL"}
             else: st.session_state.sim_vals = {"temp": 435.0, "press": 72.0, "flow": 1200.0, "vib": 58.0, "rad": 0.650, "flux": 138.0, "drill_name": "LEVEL 3 DRILL"}
+    
 
     scram_col1, scram_col2 = st.columns([3, 1])
     with scram_col2:
@@ -356,12 +366,23 @@ with tab2:
         with e1:
             st.markdown("#### 📚 1. Vector RAG")
             try:
-                res = rag_collection.query(query_embeddings=[rag_embeddings.embed_query(f"Action plan for status {pred_class}")], n_results=1)
+                # 1. Attempt to use Local Ollama to search ChromaDB
+                query_vec = rag_embeddings.embed_query(f"Action plan for status {pred_class}")
+                res = rag_collection.query(query_embeddings=[query_vec], n_results=1)
                 retrieved_text = res['documents'][0][0] if res['documents'] else "No protocol record found."
+                st.success("🟢 Local RAG Active")
                 st.info(retrieved_text)
-            except Exception as ex: 
-                retrieved_text = f"RAG Offline: {ex}"
-                st.error("⚠️ RAG Offline")
+            except Exception: 
+                # 2. Smart Fallback: Generate protocol text if Ollama is offline (Cloud)
+                st.warning("⚠️ RAG Offline (Using Cloud Contingency Protocols)")
+                if pred_class == 0:
+                    retrieved_text = "IAEA BASELINE: Maintain continuous monitoring. Log all telemetry hourly. No immediate action required."
+                elif pred_class == 1:
+                    retrieved_text = "IAEA WARNING PROTOCOL: Inspect coolant lines for micro-fractures. Increase polling rate to 1Hz. Prepare secondary containment."
+                else:
+                    retrieved_text = "IAEA CRITICAL PROTOCOL (CODE RED): Initiate immediate SCRAM. Evacuate non-essential personnel. Flood reactor cavity with emergency boron reserve."
+                st.info(retrieved_text)
+        
                 
         with e2:
             st.markdown("#### ⚡ 2. Groq LPU API")
@@ -403,7 +424,8 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("### 💬 NEOC Agentic Assistant")
     
-    if "chat_messages" not in st.session_state: st.session_state.chat_messages = [{"role": "assistant", "content": "Secure comms linked. I am monitoring live telemetry and IAEA protocols. State your query."}]
+    if "chat_messages" not in st.session_state: 
+        st.session_state.chat_messages = [{"role": "assistant", "content": "Secure comms linked. I am monitoring live telemetry and IAEA protocols. State your query."}]
 
     for msg in st.session_state.chat_messages:
         avatar = "🧑‍💻" if msg["role"] == "user" else "☢️"
@@ -415,10 +437,17 @@ with st.sidebar:
 
         with st.chat_message("assistant", avatar="☢️"):
             with st.spinner("Accessing RAG Network & Telemetry..."):
+                
+                # --- UPDATED SMART FALLBACK BLOCK ---
                 try: 
-                    rag_res = rag_collection.query(query_embeddings=[rag_embeddings.embed_query(chat_input)], n_results=1)
+                    # 1. Attempt Local RAG for Chat
+                    query_vec = rag_embeddings.embed_query(chat_input)
+                    rag_res = rag_collection.query(query_embeddings=[query_vec], n_results=1)
                     rag_context = rag_res['documents'][0][0] if rag_res['documents'] else "No manual entry found."
-                except: rag_context = "RAG unavailable."
+                except Exception: 
+                    # 2. Smart Fallback for Chat (Cloud Contingency)
+                    rag_context = "CONTINGENCY ACTIVE: Core RAG server unreachable. Default to standard containment, cooling, and control principles. Prioritize human safety and SCRAM protocols if instability is detected."
+                # ------------------------------------
 
                 live = st.session_state.get("live_state", {"temp": 315, "press": 150, "flow": 5000, "rad": 0.02})
 
