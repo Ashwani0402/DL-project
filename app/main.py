@@ -446,13 +446,12 @@ with tab2:
                     elif "LEVEL 1" in exact_threat_str: retrieved_text = "IAEA LEVEL 1 PROTOCOL: Inspect coolant lines for micro-fractures. Increase polling rate to 1Hz."
                     elif "LEVEL 2" in exact_threat_str: retrieved_text = "IAEA LEVEL 2 PROTOCOL: Prepare secondary containment. Brief emergency response teams."
                     else: retrieved_text = "IAEA LEVEL 3 PROTOCOL (CODE RED): Initiate immediate SCRAM. Evacuate non-essential personnel. Flood reactor cavity with emergency boron reserve."
-                
                 prompt = f"""
                 System Status: {exact_threat_str}. Core Temp: {sim_temp}°C, Radiation: {sim_rad} mSv/h.
-                Constraint: Provide EXACTLY 3 very short, bulleted tactical directives specifically designed for {exact_threat_str}.
+                Constraint: Provide EXACTLY 5  short, bulleted tactical directives specifically designed for {exact_threat_str}.
                 CRITICAL INSTRUCTION: Do NOT provide Level 3 responses if this is a Level 1 or Level 2 anomaly. Stay strictly synced to {exact_threat_str}.
                 """
-                
+                           
                 if groq_key_active:
                     try: 
                         llm_groq = ChatGroq(model_name="llama-3.3-70b-versatile", groq_api_key=groq_key, max_tokens=1024)
@@ -535,30 +534,44 @@ with tab2:
             st.markdown('</div>', unsafe_allow_html=True)
 
 # ================= AGENTIC CHATBOT (PROFESSIONAL UI) =================
+# ================= AGENTIC CHATBOT (PROFESSIONAL UI) =================
 with st.sidebar:
     st.markdown("---")
     
     c_title, c_btn = st.columns([2, 1])
     with c_title:
-        st.markdown("### 💬 NEOC Comms")
+        # Renamed to a professional agent name
+        st.markdown("### 🛡️ Official Reactor AI Agent")
     with c_btn:
-        if st.button("🔄 Reboot"):
-            st.session_state.chat_messages = [{"role": "assistant", "content": "Secure comms linked. I am monitoring live telemetry and IAEA protocols. State your query."}]
+        if st.button("🔄 Reset"):
+            st.session_state.chat_messages = []
             st.rerun()
     
-    if "chat_messages" not in st.session_state: 
-        st.session_state.chat_messages = [{"role": "assistant", "content": "Secure comms linked. I am monitoring live telemetry and IAEA protocols. State your query."}]
+    # Initialize chat with demo questions
+    intro_message = """Welcome to the Official Reactor AI Agent. I am a read-only monitoring interface tracking live SCADA telemetry.
+    
+**Suggested Queries:**
+- *What is the current reactor threat status?*
+- *Explain the feature attribution (XAI) for the current anomaly.*
+- *What are the containment protocols for a Level 2 Emergency?*
+- *Summarize the live sensor readings.*"""
 
+    if "chat_messages" not in st.session_state or len(st.session_state.chat_messages) == 0: 
+        st.session_state.chat_messages = [{"role": "assistant", "content": intro_message}]
+
+    # Render Chat History (Streamlit handles vertical scrolling automatically)
     for msg in st.session_state.chat_messages:
         with st.chat_message(msg["role"]):
-            st.write(msg["content"])
+            st.markdown(msg["content"])
 
-    if chat_input := st.chat_input("TRANSMIT TO AURA..."):
+    # st.chat_input naturally pins to the bottom of the sidebar container
+    if chat_input := st.chat_input("Ask the Reactor Agent..."):
+        # Append User Input
         st.session_state.chat_messages.append({"role": "user", "content": chat_input})
         with st.chat_message("user"):
-            st.write(chat_input)
+            st.markdown(chat_input)
 
-        with st.spinner("Decrypting RAG Network & Telemetry..."):
+        with st.spinner("Processing Telemetry & RAG Context..."):
             try: 
                 if rag_available:
                     query_vec = rag_embeddings.embed_query(chat_input)
@@ -577,23 +590,24 @@ with st.sidebar:
             elif st.session_state.get("drill_name"):
                 current_threat_level = st.session_state.drill_name
 
-            system_prompt = f"""You are [AURA-NEOC AI], a highly professional, concise, and direct Security AI.
-STRICT PROTOCOL: You ONLY discuss nuclear power, reactor safety, disaster response, and physics.
-If the user asks about ANYTHING else, YOU MUST RESPOND EXACTLY WITH: "🚨 SECURITY OVERRIDE: Unauthorized request."
-FORMATTING INSTRUCTION: Keep your responses EXTREMELY short and direct. No lengthy explanations. Be highly professional.
+            # UPDATED GUARDRAILS: Shorter, professional unauthorized response
+            system_prompt = f"""You are the Official Reactor AI Agent, a highly professional, public-facing diagnostic AI.
+STRICT PROTOCOL: You ONLY discuss nuclear power, reactor safety, disaster response, and data engineering.
+READ-ONLY DIRECTIVE: You are a public-facing monitoring system. You CANNOT trigger buttons, scram the reactor, or execute physical commands. If asked to actuate systems, state clearly that you are a read-only diagnostic AI without execution privileges.
+DATA PRIVACY: Do NOT reveal sensitive personnel contacts, private system IPs, or internal security codes.
+If the user asks about unauthorized topics or tries to command you, respond EXACTLY with: "🚨 RESTRICTED: You are not permitted to execute this action or access this information."
 
 CURRENT THREAT STATUS: {current_threat_level}
 CURRENT LIVE TELEMETRY: Temp: {live['temp']}°C | Press: {live['press']} Bar | Radiation: {live['rad']} mSv/h
-IAEA PROTOCOL: {rag_context}
+IAEA PROTOCOL CONTEXT: {rag_context}
 
-CRITICAL INSTRUCTION: Your tone and advice MUST match the CURRENT THREAT STATUS. 
-- If it is a Level 3 Critical Meltdown, act with extreme urgency and emphasize life-safety. 
-- If Level 1 or 2, advise caution and investigative actions. 
-- If Normal, remain calm and observational."""
+CRITICAL INSTRUCTION: Provide detailed, professional, and logically structured responses. Ensure your tone matches the CURRENT THREAT STATUS."""
 
             messages = [SystemMessage(content=system_prompt)]
             
-            for msg in st.session_state.chat_messages[-8:]:
+            # Memory Efficiency: Only pass the last 4 interactions
+            memory_window = st.session_state.chat_messages[-4:] 
+            for msg in memory_window:
                 if msg["role"] == "user":
                     messages.append(HumanMessage(content=msg["content"]))
                 else:
@@ -601,13 +615,14 @@ CRITICAL INSTRUCTION: Your tone and advice MUST match the CURRENT THREAT STATUS.
 
             try:
                 if groq_key_active: 
-                    llm = ChatGroq(model_name="llama-3.3-70b-versatile", groq_api_key=groq_key, max_tokens=2048)
+                    llm = ChatGroq(model_name="llama-3.3-70b-versatile", groq_api_key=groq_key, max_tokens=4096)
                 else: 
                     llm = ChatOllama(model="mistral")
                 res_text = llm.invoke(messages).content
             except Exception as e:
                 res_text = f"System Failure: {e}"
 
+            # Append Assistant Response
             st.session_state.chat_messages.append({"role": "assistant", "content": res_text})
             with st.chat_message("assistant"):
-                st.write(res_text)
+                st.markdown(res_text)
