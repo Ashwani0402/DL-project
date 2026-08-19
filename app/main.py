@@ -454,7 +454,7 @@ with tab2:
                            
                 if groq_key_active:
                     try: 
-                        llm_groq = ChatGroq(model_name="llama-3.3-70b-versatile", groq_api_key=groq_key, max_tokens=1024)
+                        llm_groq = ChatGroq(model_name="openai/gpt-oss-120b", groq_api_key=groq_key, max_tokens=1024)
                         groq_resp = llm_groq.invoke(prompt).content
                     except Exception as ex_groq: 
                         groq_resp = f"⚠️ Groq Error: {ex_groq}"
@@ -534,13 +534,11 @@ with tab2:
             st.markdown('</div>', unsafe_allow_html=True)
 
 # ================= AGENTIC CHATBOT (PROFESSIONAL UI) =================
-# ================= AGENTIC CHATBOT (PROFESSIONAL UI) =================
 with st.sidebar:
     st.markdown("---")
     
     c_title, c_btn = st.columns([2, 1])
     with c_title:
-        # Renamed to a professional agent name
         st.markdown("### 🛡️ Official Reactor AI Agent")
     with c_btn:
         if st.button("🔄 Reset"):
@@ -559,7 +557,7 @@ with st.sidebar:
     if "chat_messages" not in st.session_state or len(st.session_state.chat_messages) == 0: 
         st.session_state.chat_messages = [{"role": "assistant", "content": intro_message}]
 
-    # Render Chat History (Streamlit handles vertical scrolling automatically)
+    # Render Chat History
     for msg in st.session_state.chat_messages:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
@@ -590,7 +588,7 @@ with st.sidebar:
             elif st.session_state.get("drill_name"):
                 current_threat_level = st.session_state.drill_name
 
-            # UPDATED GUARDRAILS: Shorter, professional unauthorized response
+            # System prompt guardrails
             system_prompt = f"""You are the Official Reactor AI Agent, a highly professional, public-facing diagnostic AI.
 STRICT PROTOCOL: You ONLY discuss nuclear power, reactor safety, disaster response, and data engineering.
 READ-ONLY DIRECTIVE: You are a public-facing monitoring system. You CANNOT trigger buttons, scram the reactor, or execute physical commands. If asked to actuate systems, state clearly that you are a read-only diagnostic AI without execution privileges.
@@ -615,7 +613,7 @@ CRITICAL INSTRUCTION: Provide detailed, professional, and logically structured r
 
             try:
                 if groq_key_active: 
-                    llm = ChatGroq(model_name="llama-3.3-70b-versatile", groq_api_key=groq_key, max_tokens=4096)
+                    llm = ChatGroq(model_name="openai/gpt-oss-120b", groq_api_key=groq_key, max_tokens=4096)
                 else: 
                     llm = ChatOllama(model="mistral")
                 res_text = llm.invoke(messages).content
